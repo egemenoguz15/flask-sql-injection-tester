@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>SQL injection tester</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <h1>SQL injection tester</h1>
+  <p class="intro">Checks whether the parameters of a web address reach the database unescaped.</p>
+
+  <form method="post">
+    <label for="url">Address to test</label>
+    <input id="url" name="url" type="url" required value="{{ url }}"
+           placeholder="http://localhost:5001/vulnerable?id=1">
+    <label class="check">
+      <input type="checkbox" name="permission" required>
+      I own this site or have permission to test it
+    </label>
+    <button>Run test</button>
+  </form>
+
+  {% if error %}
+  <section class="result problem" role="alert"><h2>Not tested</h2><p>{{ error }}</p></section>
+  {% elif findings %}
+  <section class="result found" role="status">
+    <h2>Likely vulnerable</h2>
+    <ul>
+      {% for finding in findings %}
+      <li><code>{{ finding.parameter }}</code> A single quote causes a {{ finding.database }} error.</li>
+      {% endfor %}
+    </ul>
+    <p>Fix it by passing the value as a query parameter instead of building the SQL text with it.</p>
+  </section>
+  {% elif findings is not none %}
+  <section class="result clear" role="status">
+    <h2>No database errors seen</h2>
+    <p>This is not proof of safety: a site can be vulnerable without showing errors.</p>
+  </section>
+  {% endif %}
+</main>
+</body>
+</html>
